@@ -282,12 +282,6 @@ def panel(w,h,a,b,edge=INK):
     im=Image.new('RGBA',(w,h),T);rr(im,[0,0,w-1,h-1],7,edge);rr(im,[2,2,w-3,h-3],5,b);d=ImageDraw.Draw(im)
     for y in range(6,h-6,8):d.rectangle([4,y,w-5,y+3],fill=a)
     return im
-def scroll(im,x,y):
-    part(im,pol((x+5,y+4),(x+31,y+4),(x+31,y+32),(x+5,y+32)),(248,232,200),(216,192,152),None,3)
-    for yy in(y,y+30):part(im,lambda d,yy=yy:d.rounded_rectangle([x,yy,x+36,yy+6],3,fill=255),R,RD,RL,2);part(im,ell(x-2,yy,x+3,yy+6),G,GD);part(im,ell(x+33,yy,x+38,yy+6),G,GD)
-    d=ImageDraw.Draw(im);n=[(12,14),(24,12),(18,20),(11,25),(26,25)]
-    for a,b in((0,2),(1,2),(2,3),(2,4)):d.line([(x+n[a][0],y+n[a][1]),(x+n[b][0],y+n[b][1])],fill=INK)
-    for a,b in n:d.ellipse([x+a-2,y+b-2,x+a+2,y+b+2],fill=N,outline=INK)
 def flame(im,x,y):
     part(im,pol((x+18,y),(x+27,y+11),(x+30,y+8),(x+35,y+22),(x+30,y+34),(x+20,y+37),(x+8,y+35),(x+2,y+24),(x+7,y+11),(x+11,y+16)),(248,112,48),R,G,3)
     part(im,pol((x+19,y+15),(x+27,y+27),(x+23,y+34),(x+15,y+34),(x+11,y+27)),G,(248,168,56),GL_,2,None)
@@ -302,24 +296,57 @@ def penguin(im,x,y):
     for a in(x+13,x+21):d.rectangle([a,y+9,a+2,y+12],fill=INK);d.point((a,y+9),fill=W)
     d.polygon([(x+15,y+13),(x+21,y+13),(x+18,y+17)],fill=G)
     d.rectangle([x+8,y+18,x+28,y+20],fill=R);d.rectangle([x+23,y+20,x+26,y+26],fill=R)
-def faces(im,x,y):
-    # "rubaru" means face to face
-    for a,s,hair,top in((x,1,INK,(232,96,136)),(x+20,-1,(144,72,48),(72,168,176))):
-        part(im,pol((a+1,y+37),(a+3,y+27),(a+13,y+27),(a+15,y+37)),top,None,W,1)
-        part(im,ell(a,y+10,a+16,y+28),S,SD,None,2)
-        part(im,pol((a,y+18),(a+1,y+11),(a+5,y+8),(a+11,y+8),(a+15,y+11),(a+16,y+18),(a+12,y+14),(a+4,y+14)),hair,None,None,1,None)
-        d=ImageDraw.Draw(im);c=a+8+s*2
-        for q in(c-3,c+3):d.rectangle([q,y+18,q,y+20],fill=INK)
-        d.line([(c-2,y+23),(c-1,y+24),(c+1,y+24),(c+2,y+23)],fill=INK)
-    part(im,pol((x+18,y+8),(x+13,y+3),(x+13,y+1),(x+15,y-1),(x+18,y+1),(x+21,y-1),(x+23,y+1),(x+23,y+3)),R,RD,None,1)
-def slot(name,ttl,sub,lines,icon,a,b,btn="> VIEW REPO"):
+ART=os.path.join(os.path.dirname(os.path.abspath(__file__)),'art')
+def art(n):return Image.open(os.path.join(ART,n+'.png')).convert('RGBA')
+def scene_file(n):return lambda f:art(n)
+def scene_fire(f):
+    im=Image.new('RGBA',(74,56),(40,32,72));d=ImageDraw.Draw(im)
+    for x,y in((6,6),(16,14),(60,5),(68,17),(52,12),(10,26)):d.point((x,y),fill=W)
+    d.rectangle([0,46,74,56],fill=(24,24,48));d.rectangle([4,34,18,47],fill=(24,24,48));d.rectangle([8,24,11,34],fill=(24,24,48));d.rectangle([56,30,70,47],fill=(24,24,48));d.rectangle([62,20,65,30],fill=(24,24,48))
+    for x,y in((7,38),(13,38),(59,35),(65,35),(59,41)):d.rectangle([x,y,x+2,y+2],fill=G)
+    flame(im,18,11+f);return im
+def scene_ice(f):
+    im=Image.new('RGBA',(74,56),(168,224,248));d=ImageDraw.Draw(im)
+    d.polygon([(0,40),(12,18),(22,30),(30,40)],fill=(224,240,255));d.polygon([(44,40),(58,14),(74,36),(74,40)],fill=(224,240,255));d.polygon([(58,14),(74,36),(74,40),(62,40)],fill=(176,208,240))
+    d.rectangle([0,40,74,56],fill=(88,160,216))
+    for i in range(10):x,y=(i*17+5)%74,(i*23+f*3)%40;d.point((x,y),fill=W)
+    penguin(im,19,11+f);return im
+def slot(name,ttl,sub,lines,scene,a,b,btn="> VIEW REPO"):
     fs=[]
     for f in(0,1):
-        im=panel(200,100,a,b);rr(im,[7,8,55,58],5,W,INK);icon(im,13,14+f*2)
-        text(im,63,10,ttl,W,INK);text(im,63,23,sub,G,INK)
-        for i,l in enumerate(lines):text(im,63,37+i*11,l,W,INK)
+        im=panel(200,100,a,b);d=ImageDraw.Draw(im);d.rectangle([6,7,83,66],fill=INK);d.rectangle([7,8,82,65],fill=W);im.paste(scene(f),(8,9))
+        text(im,89,10,ttl,W,INK);text(im,89,22,sub,G,INK)
+        for i,l in enumerate(lines):
+            assert 89+tw(l)<196,l
+            text(im,89,36+i*10,l,W,INK)
         rr(im,[7,74,192,93],4,W,INK);text(im,100,80,btn,R if f else INK,None,1,'c');fs.append((im,480))
     gif(fs,name,4)
+def play():
+    fs=[]
+    for f in range(8):
+        im=panel(200,132,(88,48,104),(72,40,88));d=ImageDraw.Draw(im)
+        d.rectangle([7,8,192,80],fill=INK);w=BACKW[f].crop((190,46,374,117));im.paste(w,(8,9))
+        s=WALK['r'][f%4];im.paste(s,(20+f*4,44),s);s=TORII;im.paste(s,(78,16),s)
+        s=FOX.crop((0,0,76,60));im.paste(s,(122,17+f//4),s)
+        rr(im,[7,86,192,106],4,G if f<4 else GL_,INK);text(im,100,93,"PLAY THE GAME",INK,None,1,'c')
+        text(im,100,114,"Keyboard, mouse or touch",W,INK,1,'c');fs.append((im,160))
+    gif(fs,'play.gif',4)
+def known():
+    im=panel(200,132,(88,128,184),(80,112,168));rr(im,[7,7,192,21],3,N,INK);text(im,13,11,"LANGUAGES KNOWN",W,ND)
+    for i,(k,n,u) in enumerate((('python',"Python","TRACE, SIH26162"),('typescript',"TypeScript","All 4 quests"),('javascript',"JavaScript","All 4 quests"),('html5',"HTML","RUBARU"),('css',"CSS","All 4 quests"))):
+        y=25+int(i*20.4);rr(im,[7,y,192,y+20],3,W,INK);a=ICO(k);im.paste(a,(13,y+2),a)
+        text(im,38,y+7,n,(64,64,72),None);text(im,187,y+7,u,(104,104,120),None,1,'r')
+    save(im,'languages.png')
+def ICO(k):
+    if k=='xgboost': # no official square mark, so this one is hand-drawn
+        im=Image.new('RGBA',(17,17),T);d=ImageDraw.Draw(im);rr(im,[0,0,16,16],2,(24,96,160));d.rectangle([3,9,5,13],fill=W);d.rectangle([7,6,9,13],fill=W);d.rectangle([11,3,13,13],fill=GL_);return im
+    return art(k)
+def stack():
+    im=panel(200,132,(104,160,136),(88,144,120));rr(im,[7,7,192,21],3,(32,88,72),INK);text(im,13,11,"TECH STACK",W,INK)
+    L=[('nextdotjs',"Next.js"),('fastapi',"FastAPI"),('react',"React"),('postgresql',"PostgreSQL"),('astro',"Astro"),('sqlite',"SQLite"),('tailwindcss',"Tailwind"),('xgboost',"XGBoost"),('threedotjs',"Three.js"),('docker',"Docker")]
+    for i,(k,n) in enumerate(L):
+        x=7+i%2*94;y=25+int(i//2*20.4);rr(im,[x,y,x+91,y+20],3,W,INK);s=ICO(k);im.paste(s,(x+6,y+2),s);text(im,x+30,y+7,n,(64,64,72),None)
+    save(im,'stack.png')
 def save(im,n,s=4):
     im.resize((im.width*s,im.height*s),0).convert('RGBA').quantize(255,method=2).save(os.path.join(OUT,n),optimize=True);print(n,os.path.getsize(os.path.join(OUT,n))//1024,'KB')
 def card():
@@ -329,20 +356,27 @@ def card():
     for i,(k,v) in enumerate((("NAME","PRUTHVI GOWDA"),("CLASS","SAMURAI DEV"),("TOWN","BENGALURU"),("QUEST","AI MEMORY"))):
         text(im,11,28+i*24,k,RD,None);text(im,11,38+i*24,v,c,h);ImageDraw.Draw(im).line([(11,48+i*24),(102,48+i*24)],fill=GD)
     save(im,'trainer-card.png')
-def bag():
-    im=panel(200,132,(88,128,184),(80,112,168));rr(im,[7,7,192,21],3,N,INK);text(im,13,11,"MOVES LEARNED",W,ND)
-    P=(112,72,152);BK=(32,112,72);FT=(168,88,24)
-    L=[("Python","LANG",N,"2 QUESTS"),("TypeScript","LANG",N,"4 QUESTS"),("Next.js","FRONT",FT,"2 QUESTS"),("Astro","FRONT",FT,"RUBARU"),("Three.js","3D",BK,"POLARSPHERE"),
-       ("FastAPI","BACK",BK,"SIH26162"),("PostgreSQL","DATA",P,"SIH26162"),("SQLite","DATA",P,"TRACE"),("XGBoost","ML",RD,"SIH26162")]
-    for i,(n,t,c,u) in enumerate(L):
-        y=25+i*11;rr(im,[7,y,192,y+10],3,W,INK);d=ImageDraw.Draw(im);d.rectangle([9,y+1,47,y+9],fill=c)
-        text(im,29,y+2,t,W,None,1,'c');text(im,55,y+2,n,(64,64,72),None);text(im,187,y+2,u,(104,104,120),None,1,'r')
-    save(im,'moves.png')
+def game():
+    """Sprites, map and font for the playable version in ../docs"""
+    import json
+    DOC=os.path.join(OUT,'..','docs');S={}
+    S.update(title=title(5).convert('RGBA'),map0=world(0).convert('RGBA'),map1=world(5).convert('RGBA'),bbg=BBG.convert('RGBA'),fox=FOX,back=BACK,sensei=SENSEI,tree=TREE,dojo=DOJO,torii=TORII,lan=LAN,tall=TALL.crop((0,8,16,16)))
+    for k in'dulr':
+        for i in range(4):S[k+str(i)]=WALK[k][i]
+    sg=Image.new('RGBA',(18,18),T);part(sg,pol((8,9),(10,9),(10,16),(8,16)),(120,72,56),None,None,1);part(sg,pol((2,2),(15,2),(15,10),(2,10)),(216,160,96),(168,112,64),None,2);d=ImageDraw.Draw(sg);d.line([(4,4),(13,4)],fill=(104,64,56));d.line([(4,7),(10,7)],fill=(104,64,56));S['sign']=sg
+    x=y=h=0;at={};im=Image.new('RGBA',(640,900),T)
+    for k,v in sorted(S.items(),key=lambda t:-t[1].height):
+        if x+v.width>640:x=0;y+=h+1;h=0
+        im.paste(v,(x,y));at[k]=[x,y,v.width,v.height];x+=v.width+1;h=max(h,v.height)
+    im=im.crop((0,0,640,y+h));im.quantize(255,method=2).save(os.path.join(DOC,'atlas.png'),optimize=True)
+    names={id(TREE):'tree',id(DOJO):'dojo',id(TORII):'torii',id(LAN):'lan'}
+    open(os.path.join(DOC,'data.js'),'w').write('const ATLAS=%s,FONT=%s,OBJ=%s,GRASS=%s,MAP=[%d,%d];\n'%tuple([json.dumps(v,separators=(',',':')) for v in(at,GL,[[names[id(o)],a,b] for o,a,b in OBJ],sorted(map(list,GRASS)))]+[MW,MH]))
+    shell(()).save(os.path.join(DOC,'shell.png'),optimize=True);shell(('u','d','l','r','A','B','START','SELECT')).save(os.path.join(DOC,'shell-on.png'),optimize=True)
 if __name__=='__main__':
     os.makedirs(OUT,exist_ok=True)
     if 'panels' not in sys.argv:hero();gif(FR,'hero.gif',3)
-    slot('trace.gif',"TRACE","MAIN QUEST",("Local-first memory","for AI coding","agents"),scroll,(72,168,176),(56,144,160))
-    slot('sih26162.gif',"SIH26162","SIDE QUEST",("Finds industrial","fires in NASA","satellite data"),flame,(232,136,80),(216,112,64))
-    slot('polarsphere.gif',"POLARSPHERE 360","ICE QUEST",("India's polar","science, open to","explore"),penguin,(96,168,224),(72,144,208),"> VISIT SITE")
-    slot('rubaru.gif',"RUBARU","TOWN QUEST",("Freshers community","website for","IIIT Kalyani"),faces,(152,104,184),(128,80,160))
-    card();bag()
+    slot('trace.gif',"TRACE","MAIN QUEST",("Local-first","memory for AI","coding agents"),scene_file('trace'),(72,168,176),(56,144,160))
+    slot('sih26162.gif',"SIH26162","SIDE QUEST",("Finds industrial","fires in NASA","satellite data"),scene_fire,(232,136,80),(216,112,64))
+    slot('polarsphere.gif',"POLARSPHERE 360","ICE QUEST",("India's polar","science, open","to explore"),scene_ice,(96,168,224),(72,144,208),"> VISIT SITE")
+    slot('rubaru.gif',"RUBARU","TOWN QUEST",("Student-led","community of","IIIT Kalyani"),scene_file('rubaru'),(56,104,88),(40,80,72),"> VISIT SITE")
+    card();known();stack();play();game()

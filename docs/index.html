@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PRUVCODE: Samurai Version</title>
+<meta name="description" content="A tiny playable samurai adventure about Pruthvi Gowda's projects.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path fill='%23d83830' d='M1 3h6v3H1z'/><path fill='%23f8c848' d='M0 0h1v2h2v1H1zM8 0H7v2H5v1h2z'/></svg>">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100dvh;background:#48285a;color:#f8f0e0;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px;overflow-x:hidden}
+#gba{position:relative;width:calc(400*var(--u));height:calc(212*var(--u));background:url(shell.png) 0 0/100% 100%;image-rendering:pixelated;touch-action:none;user-select:none;-webkit-user-select:none}
+#scr{position:absolute;left:calc(80*var(--u));top:calc(20*var(--u));width:calc(240*var(--u));height:calc(160*var(--u));image-rendering:pixelated;outline:none}
+.grp{position:absolute;width:calc(var(--w)*var(--b));height:calc(var(--h)*var(--b))}
+.pad{--w:56;--h:56;left:calc(8*var(--u));top:calc(54*var(--u))}.ab{--w:66;--h:50;left:calc(330*var(--u));top:calc(56*var(--u))}.ss{--w:54;--h:32;left:calc(12*var(--u));top:calc(130*var(--u))}
+.grp{--b:var(--u)}
+button{position:absolute;left:calc(var(--x)*var(--b));top:calc(var(--y)*var(--b));width:calc(var(--bw)*var(--b));height:calc(var(--bh)*var(--b));padding:0;border:0;background:none;cursor:pointer;touch-action:none;image-rendering:pixelated;border-radius:4px}
+button.on{background:url(shell-on.png) calc((var(--ox) + var(--x))*var(--b)*-1) calc((var(--oy) + var(--y))*var(--b)*-1)/calc(400*var(--b)) calc(212*var(--b))}
+button:focus-visible{outline:2px solid #f8c848}
+.pad{--ox:8;--oy:54}.ab{--ox:330;--oy:56}.ss{--ox:12;--oy:130}
+p{max-width:62ch;text-align:center}a{color:#f8c848}kbd{border:1px solid #a080b0;border-radius:3px;padding:0 5px}
+.touch{display:none}
+body.tall{background:#c83038;justify-content:flex-start}
+.tall #gba{background:none;width:100%;height:auto;display:grid;grid-template-columns:1fr 1fr;gap:26px 0;align-items:center;justify-items:center}
+.tall #scr{position:static;grid-column:1/3;width:calc(100vw - 24px);height:auto;aspect-ratio:3/2;border:6px solid #282838;border-radius:8px}
+.tall .grp{position:relative;left:auto;top:auto;background:url(shell.png) calc(var(--ox)*var(--b)*-1) calc(var(--oy)*var(--b)*-1)/calc(400*var(--b)) calc(212*var(--b));image-rendering:pixelated}
+.tall .ab{background:none}.tall .ab button{clip-path:circle(50%)}.tall .ab button:not(.on){background:url(shell.png) calc((var(--ox) + var(--x))*var(--b)*-1) calc((var(--oy) + var(--y))*var(--b)*-1)/calc(400*var(--b)) calc(212*var(--b))}.tall .ss{grid-column:1/3}.tall .keys{display:none}.tall .touch{display:block}.tall a{color:#fff}
+</style></head><body>
+<div id="gba"><canvas id="scr" width="240" height="160" tabindex="0" role="img" aria-label="Game screen. The text of each message is also read out below."></canvas>
+<div class="grp pad"><button data-k="u" aria-label="Up" style="--x:20;--y:6;--bw:16;--bh:15"></button><button data-k="d" aria-label="Down" style="--x:20;--y:36;--bw:16;--bh:15"></button><button data-k="l" aria-label="Left" style="--x:5;--y:20;--bw:16;--bh:16"></button><button data-k="r" aria-label="Right" style="--x:35;--y:20;--bw:16;--bh:16"></button></div>
+<div class="grp ab"><button data-k="A" aria-label="A button" style="--x:33;--y:3;--bw:27;--bh:27"></button><button data-k="B" aria-label="B button" style="--x:3;--y:21;--bw:27;--bh:27"></button></div>
+<div class="grp ss"><button data-k="START" aria-label="Start" style="--x:1;--y:1;--bw:20;--bh:11"></button><button data-k="SELECT" aria-label="Select: mute or unmute sound" style="--x:1;--y:21;--bw:20;--bh:11"></button></div></div>
+<p class="keys"><kbd>Arrows</kbd> move &nbsp; <kbd>Z</kbd> or <kbd>Space</kbd> = A &nbsp; <kbd>X</kbd> = B &nbsp; <kbd>Enter</kbd> = Start &nbsp; <kbd>M</kbd> = sound</p>
+<p class="touch">A talks and reads signs. SEL turns sound on.</p>
+<p><a href="https://github.com/PruvCode">Back to my GitHub profile</a></p>
+<div id="live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+<script src="data.js"></script><script src="game.js"></script></body></html>
