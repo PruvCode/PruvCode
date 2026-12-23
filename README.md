@@ -10,11 +10,13 @@
 <p align="center">
   <a href="https://github.com/PruvCode/Trace"><img src="assets/trace.gif" width="380" alt="TRACE, main quest: local-first memory for AI coding agents. View repo."></a>
   <a href="https://github.com/PruvCode/sih26162-industrial-thermal-intelligence-v2deploy"><img src="assets/sih26162.gif" width="380" alt="SIH26162, side quest: finds industrial fires in NASA satellite data. View repo."></a>
+  <a href="https://polarsphere-360.vercel.app"><img src="assets/polarsphere.gif" width="380" alt="PolarSphere 360, ice quest: India's polar science, open to explore. Visit site."></a>
+  <a href="https://github.com/PruvCode/rubaru-website-reg"><img src="assets/rubaru.gif" width="380" alt="Rubaru, town quest: freshers community website for IIIT Kalyani. View repo."></a>
 </p>
 
 <p align="center">
   <img src="assets/trainer-card.png" width="380" alt="Trainer card. Name: Pruthvi Gowda. Class: Samurai Dev. Town: Bengaluru. Quest: AI memory.">
-  <img src="assets/moves.png" width="380" alt="Moves learned: Python, TypeScript, PostgreSQL, SQLite, FastAPI, Next.js, XGBoost.">
+  <img src="assets/moves.png" width="380" alt="Moves learned: Python, TypeScript, Next.js, Astro, Three.js, FastAPI, PostgreSQL, SQLite, XGBoost.">
 </p>
 
 **Try the RECALL move** in a project you trust (needs Git, [uv](https://docs.astral.sh/uv/) and Python 3.11–3.13):

@@ -1,5 +1,5 @@
-"""Builds every image in ../assets.  Usage: pip install pillow && python tools/build.py"""
-import os,math,random
+"""Builds every image in ../assets.  Usage: pip install pillow && python tools/build.py [panels]"""
+import os,sys,math,random
 from gfx import *
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets')
 SW,SH=240,160
@@ -292,13 +292,33 @@ def flame(im,x,y):
     part(im,pol((x+18,y),(x+27,y+11),(x+30,y+8),(x+35,y+22),(x+30,y+34),(x+20,y+37),(x+8,y+35),(x+2,y+24),(x+7,y+11),(x+11,y+16)),(248,112,48),R,G,3)
     part(im,pol((x+19,y+15),(x+27,y+27),(x+23,y+34),(x+15,y+34),(x+11,y+27)),G,(248,168,56),GL_,2,None)
     d=ImageDraw.Draw(im);d.rectangle([x+14,y+24,x+16,y+28],fill=INK);d.rectangle([x+22,y+24,x+24,y+28],fill=INK)
-def slot(name,ttl,sub,lines,icon,a,b):
+def penguin(im,x,y):
+    part(im,pol((x-1,y+38),(x+4,y+31),(x+32,y+31),(x+37,y+38)),(200,240,255),(120,192,232),W,2)
+    for a in(x+9,x+19):part(im,ell(a,y+31,a+8,y+35),G,GD,None,1)
+    part(im,pol((x+7,y+16),(x+2,y+27),(x+8,y+27)),ND,INK,None,1);part(im,pol((x+29,y+16),(x+34,y+27),(x+28,y+27)),ND,INK,None,1)
+    part(im,ell(x+6,y+1,x+30,y+34),N,ND,NL,3);part(im,ell(x+10,y+14,x+26,y+33),W,WD,None,3,None)
+    part(im,multi(ell(x+9,y+6,x+18,y+17),ell(x+18,y+6,x+27,y+17)),W,None,None,1,None)
+    d=ImageDraw.Draw(im)
+    for a in(x+13,x+21):d.rectangle([a,y+9,a+2,y+12],fill=INK);d.point((a,y+9),fill=W)
+    d.polygon([(x+15,y+13),(x+21,y+13),(x+18,y+17)],fill=G)
+    d.rectangle([x+8,y+18,x+28,y+20],fill=R);d.rectangle([x+23,y+20,x+26,y+26],fill=R)
+def faces(im,x,y):
+    # "rubaru" means face to face
+    for a,s,hair,top in((x,1,INK,(232,96,136)),(x+20,-1,(144,72,48),(72,168,176))):
+        part(im,pol((a+1,y+37),(a+3,y+27),(a+13,y+27),(a+15,y+37)),top,None,W,1)
+        part(im,ell(a,y+10,a+16,y+28),S,SD,None,2)
+        part(im,pol((a,y+18),(a+1,y+11),(a+5,y+8),(a+11,y+8),(a+15,y+11),(a+16,y+18),(a+12,y+14),(a+4,y+14)),hair,None,None,1,None)
+        d=ImageDraw.Draw(im);c=a+8+s*2
+        for q in(c-3,c+3):d.rectangle([q,y+18,q,y+20],fill=INK)
+        d.line([(c-2,y+23),(c-1,y+24),(c+1,y+24),(c+2,y+23)],fill=INK)
+    part(im,pol((x+18,y+8),(x+13,y+3),(x+13,y+1),(x+15,y-1),(x+18,y+1),(x+21,y-1),(x+23,y+1),(x+23,y+3)),R,RD,None,1)
+def slot(name,ttl,sub,lines,icon,a,b,btn="> VIEW REPO"):
     fs=[]
     for f in(0,1):
         im=panel(200,100,a,b);rr(im,[7,8,55,58],5,W,INK);icon(im,13,14+f*2)
         text(im,63,10,ttl,W,INK);text(im,63,23,sub,G,INK)
         for i,l in enumerate(lines):text(im,63,37+i*11,l,W,INK)
-        rr(im,[7,74,192,93],4,W,INK);text(im,100,80,"> VIEW REPO",R if f else INK,None,1,'c');fs.append((im,480))
+        rr(im,[7,74,192,93],4,W,INK);text(im,100,80,btn,R if f else INK,None,1,'c');fs.append((im,480))
     gif(fs,name,4)
 def save(im,n,s=4):
     im.resize((im.width*s,im.height*s),0).convert('RGBA').quantize(255,method=2).save(os.path.join(OUT,n),optimize=True);print(n,os.path.getsize(os.path.join(OUT,n))//1024,'KB')
@@ -311,15 +331,18 @@ def card():
     save(im,'trainer-card.png')
 def bag():
     im=panel(200,132,(88,128,184),(80,112,168));rr(im,[7,7,192,21],3,N,INK);text(im,13,11,"MOVES LEARNED",W,ND)
-    L=[("Python","LANG",N),("TypeScript","LANG",N),("PostgreSQL","DATA",(112,72,152)),("SQLite","DATA",(112,72,152)),("FastAPI","BACK",(32,112,72)),("Next.js","FRONT",(168,88,24)),("XGBoost","ML",RD)]
-    for i,(n,t,c) in enumerate(L):
-        y=26+i*14;rr(im,[7,y,192,y+12],3,W,INK);rr(im,[10,y+2,48,y+10],2,c);text(im,30,y+3,t,W,None,1,'c');text(im,56,y+3,n,(64,64,72))
-        # no invented skill ratings: just where each one is used
-        u=("BOTH","BOTH","SIH26162","TRACE","SIH26162","SIH26162","SIH26162")[i];text(im,187,y+3,u,(104,104,120),None,1,'r')
+    P=(112,72,152);BK=(32,112,72);FT=(168,88,24)
+    L=[("Python","LANG",N,"2 QUESTS"),("TypeScript","LANG",N,"4 QUESTS"),("Next.js","FRONT",FT,"2 QUESTS"),("Astro","FRONT",FT,"RUBARU"),("Three.js","3D",BK,"POLARSPHERE"),
+       ("FastAPI","BACK",BK,"SIH26162"),("PostgreSQL","DATA",P,"SIH26162"),("SQLite","DATA",P,"TRACE"),("XGBoost","ML",RD,"SIH26162")]
+    for i,(n,t,c,u) in enumerate(L):
+        y=25+i*11;rr(im,[7,y,192,y+10],3,W,INK);d=ImageDraw.Draw(im);d.rectangle([9,y+1,47,y+9],fill=c)
+        text(im,29,y+2,t,W,None,1,'c');text(im,55,y+2,n,(64,64,72),None);text(im,187,y+2,u,(104,104,120),None,1,'r')
     save(im,'moves.png')
 if __name__=='__main__':
     os.makedirs(OUT,exist_ok=True)
-    hero();gif(FR,'hero.gif',3)
+    if 'panels' not in sys.argv:hero();gif(FR,'hero.gif',3)
     slot('trace.gif',"TRACE","MAIN QUEST",("Local-first memory","for AI coding","agents"),scroll,(72,168,176),(56,144,160))
     slot('sih26162.gif',"SIH26162","SIDE QUEST",("Finds industrial","fires in NASA","satellite data"),flame,(232,136,80),(216,112,64))
+    slot('polarsphere.gif',"POLARSPHERE 360","ICE QUEST",("India's polar","science, open to","explore"),penguin,(96,168,224),(72,144,208),"> VISIT SITE")
+    slot('rubaru.gif',"RUBARU","TOWN QUEST",("Freshers community","website for","IIIT Kalyani"),faces,(152,104,184),(128,80,160))
     card();bag()
