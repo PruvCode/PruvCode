@@ -39,8 +39,9 @@ const cursor=(x,y)=>{for(let i=0;i<4;i++)rect(x+i,y+i,1,7-2*i,INK)};
 // ---------- state
 let T=0,mode='title',wipe=0,wipeTo=null,talk=null,seen=false,won=0;
 const pl={x:5,y:5,px:80,py:80,d:'d',mv:0,step:0};
-const URLS={TRACE:'https://github.com/PruvCode/Trace',SIH:'https://github.com/PruvCode/sih26162-industrial-thermal-intelligence-v2deploy',POLAR:'https://polarsphere-360.vercel.app',RUBARU:'https://rubaruiiitkalyani.live/'};
+const URLS={FAULT:'https://github.com/PruvCode/faultline',TRACE:'https://github.com/PruvCode/Trace',SIH:'https://github.com/PruvCode/sih26162-industrial-thermal-intelligence-v2deploy',POLAR:'https://polarsphere-360.vercel.app',RUBARU:'https://rubaruiiitkalyani.live/'};
 const SIGNS=[
+ {x:3,y:6,t:[['FAULTLINE: finds the step where','your AI agent went wrong.']],u:'FAULT'},
  {x:8,y:6,t:[['TRACE: local-first memory','for AI coding agents.']],u:'TRACE'},
  {x:13,y:6,t:[['SIH26162: finds industrial fires','in NASA satellite data.']],u:'SIH'},
  {x:5,y:9,t:[["POLARSPHERE 360: India's polar",'science, open to explore.']],u:'POLAR'},
@@ -60,7 +61,7 @@ function interact(){const[dx,dy]=D[pl.d],x=pl.x+dx,y=pl.y+dy;
  if(x===10&&y===6)return say(won?[['SENSEI: You beat it! Now every','chat can pick up the last one.']]:[['SENSEI: AI agents forget it all','when the chat ends...'],['SENSEI: FORGETSUNE hides in the','tall grass, past the torii gate.']]);
  const s=SIGNS.find(s=>s.x===x&&s.y===y);
  if(s)return ask([...s.t,['Open it in a new tab?','']],()=>open(URLS[s.u],'_blank','noopener'));
- if(y===4&&(x===5||x===6)&&pl.d==='u')return say([['Welcome to the dojo of PRUTHVI,','a developer in Bengaluru.'],['Read the four signs around town','to see what I have built!']]);
+ if(y===4&&(x===5||x===6)&&pl.d==='u')return say([['Welcome to the dojo of PRUTHVI,','a developer in Bengaluru.'],['Read the five signs around town','to see what I have built!']]);
  if(x>=8&&x<=13&&y===9)say([['A koi swims by. It remembers you.','']])}
 function world(){
  const moving=pl.mv>0;
@@ -123,7 +124,7 @@ function battle(){const c=b;if(c.intro>0)c.intro--;const s=c.intro*4;
    if(h==='B'&&c.menu==='moves'){c.menu='main';c.sel=0}
    else if(h==='A'){beep(880,.04);if(c.menu==='moves')attack(c.sel);else if(c.sel===0){c.menu='moves';c.sel=0}
     else{const q=c.sel;c.menu=null;if(q===1){if(c.herbs){c.herbs--;bmsg('PRUVCODE drank green tea!');bdo(()=>{c.hp=Math.min(64,c.hp+30)});bwait(40);bdo(foeTurn)}else{bmsg('No herbs left!');bdo(()=>{c.menu='main'})}}
-     else if(q===2){bmsg('PARTY: TRACE, SIH26162,','POLARSPHERE 360, RUBARU');bdo(()=>{c.menu='main'})}else{bmsg('Got away safely!');bdo(()=>go('world'))}}break}}
+     else if(q===2){bmsg('PARTY: TRACE, FAULTLINE,','SIH26162, RUBARU,');bmsg('and POLARSPHERE 360!');bdo(()=>{c.menu='main'})}else{bmsg('Got away safely!');bdo(()=>go('world'))}}break}}
   return}
  if(!c.msg){while(c.q.length){const e=c.q[0];if(e.w){if(--e.w<=0)c.q.shift();return}c.q.shift();if(e.f){const rest=c.q;c.q=[];e.f();c.q.push(...rest);if(c.menu||wipe)return}else{c.msg=e.m;c.n=0;$('#live').textContent=e.m.join(' ');break}}if(!c.msg)return}
  const m=c.msg,L=m[0].length+m[1].length;c.n+=.9;text(m[0].slice(0,c.n|0),14,124,W,'#283058');text(m[1].slice(0,Math.max(0,(c.n|0)-m[0].length)),14,138,W,'#283058');

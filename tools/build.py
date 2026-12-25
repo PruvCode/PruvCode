@@ -321,19 +321,12 @@ def slot(name,ttl,sub,lines,scene,a,b,btn="> VIEW REPO"):
             text(im,89,36+i*10,l,W,INK)
         rr(im,[7,74,192,93],4,W,INK);text(im,100,80,btn,R if f else INK,None,1,'c');fs.append((im,480))
     gif(fs,name,4)
-def play():
-    fs=[]
-    for f in range(8):
-        im=panel(200,132,(88,48,104),(72,40,88));d=ImageDraw.Draw(im)
-        d.rectangle([7,8,192,80],fill=INK);w=BACKW[f].crop((190,46,374,117));im.paste(w,(8,9))
-        s=WALK['r'][f%4];im.paste(s,(20+f*4,44),s);s=TORII;im.paste(s,(78,16),s)
-        s=FOX.crop((0,0,76,60));im.paste(s,(122,17+f//4),s)
-        rr(im,[7,86,192,106],4,G if f<4 else GL_,INK);text(im,100,93,"PLAY THE GAME",INK,None,1,'c')
-        text(im,100,114,"Keyboard, mouse or touch",W,INK,1,'c');fs.append((im,160))
-    gif(fs,'play.gif',4)
+def scene_game(f):
+    im=Image.new('RGBA',(74,56));im.paste(BACKW[f].crop((236,48,310,104)),(0,0));s=WALK['u'][f*2];im.paste(s,(9,30),s)
+    s=FOX.resize((57,54),Image.NEAREST);im.paste(s,(19,3-f),s);return im
 def known():
     im=panel(200,132,(88,128,184),(80,112,168));rr(im,[7,7,192,21],3,N,INK);text(im,13,11,"LANGUAGES KNOWN",W,ND)
-    for i,(k,n,u) in enumerate((('python',"Python","TRACE, SIH26162"),('typescript',"TypeScript","All 4 quests"),('javascript',"JavaScript","All 4 quests"),('html5',"HTML","RUBARU"),('css',"CSS","All 4 quests"))):
+    for i,(k,n,u) in enumerate((('python',"Python","TRACE, FAULTLINE"),('typescript',"TypeScript","All 5 quests"),('javascript',"JavaScript","All 5 quests"),('html5',"HTML","FAULTLINE, RUBARU"),('css',"CSS","All 5 quests"))):
         y=25+int(i*20.4);rr(im,[7,y,192,y+20],3,W,INK);a=ICO(k);im.paste(a,(13,y+2),a)
         text(im,38,y+7,n,(64,64,72),None);text(im,187,y+7,u,(104,104,120),None,1,'r')
     save(im,'languages.png')
@@ -376,7 +369,8 @@ if __name__=='__main__':
     os.makedirs(OUT,exist_ok=True)
     if 'panels' not in sys.argv:hero();gif(FR,'hero.gif',3)
     slot('trace.gif',"TRACE","MAIN QUEST",("Local-first","memory for AI","coding agents"),scene_file('trace'),(72,168,176),(56,144,160))
+    slot('faultline.gif',"FAULTLINE","DETECTIVE QUEST",("Finds where","your AI agent","went wrong"),scene_file('faultline'),(112,120,200),(96,104,184))
     slot('sih26162.gif',"SIH26162","SIDE QUEST",("Finds industrial","fires in NASA","satellite data"),scene_fire,(232,136,80),(216,112,64))
     slot('polarsphere.gif',"POLARSPHERE 360","ICE QUEST",("India's polar","science, open","to explore"),scene_ice,(96,168,224),(72,144,208),"> VISIT SITE")
     slot('rubaru.gif',"RUBARU","TOWN QUEST",("Student-led","community of","IIIT Kalyani"),scene_file('rubaru'),(56,104,88),(40,80,72),"> VISIT SITE")
-    card();known();stack();play();game()
+    card();known();stack();slot('play.gif',"SAMURAI GAME","BONUS QUEST",("Roam the town,","read the signs,","beat Forgetsune"),scene_game,(136,80,152),(120,64,136),"> PLAY THE GAME");game()
